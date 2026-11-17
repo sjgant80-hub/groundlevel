@@ -4514,12 +4514,12 @@ function scoreRisk(weaveResults) {
   pct = Math.max(0, pct);
 
   let label, kind, recommendation;
-  if (pct >= 70)      { label = 'STRONG';       kind = 'success'; recommendation = 'Clear legal basis. Proceed with the appropriate letter/template. Estimated success rate 70-95%.'; }
-  else if (pct >= 40) { label = 'MODERATE';     kind = 'warn';    recommendation = 'Arguable case. Gather additional evidence before formal action. Consider mediation. Estimated success 40-65%.'; }
-  else if (pct >= 10) { label = 'WEAK';         kind = 'warn';    recommendation = 'Uphill battle. Consider whether time/cost outweighs likely recovery. ADR preferred over litigation. Estimated success 15-35%.'; }
-  else                { label = 'INADVISABLE';  kind = 'alert';   recommendation = 'Based on the facts provided, this claim is unlikely to succeed. Seek professional legal advice before any irreversible step — this tool may not see angles a lawyer can.'; }
+  if (pct >= 70)      { label = 'STRONG';       kind = 'success'; recommendation = 'Strong matching authority across the strands. Check that each cited case fits your facts, then use the matching letter or template.'; }
+  else if (pct >= 40) { label = 'MODERATE';     kind = 'warn';    recommendation = 'Some matching authority. Gather more evidence before formal action, and consider mediation.'; }
+  else if (pct >= 10) { label = 'WEAK';         kind = 'warn';    recommendation = 'Little matching authority. Weigh the time and cost against what you could recover; settling outside court is usually better than litigation.'; }
+  else                { label = 'MINIMAL';      kind = 'alert';   recommendation = 'Few of the seven strands found matching authority for these facts. Get professional legal advice before any irreversible step: this tool may not see angles a lawyer can.'; }
 
-  return { pct, label, kind, recommendation };
+  return { pct, label, kind, recommendation, basis: 'How strongly the bundled cases match these facts (keyword relevance, contradictions deducted). It is not a prediction of the outcome.' };
 }
 
 /* ═══════════ DOCUMENT DRAFTING ═══════════ */
@@ -4558,7 +4558,7 @@ const COMPLIANCE_RULES = [
   { id: 'uk_gdpr_pp', framework: 'UK GDPR / DPA 2018', check: v => v.ca_jurisdiction !== 'us' && (v.ca_privacy_policy === 'no' || v.ca_privacy_policy === 'stale'), severity: 'high', gap: 'Privacy policy missing or stale (>12 months without review).', remedy: 'Use the GDPR module · privacy policy template · publish within 14 days.' },
   { id: 'uk_gdpr_dsar', framework: 'UK GDPR / DPA 2018', check: v => v.ca_jurisdiction !== 'us' && v.ca_personal_data !== 'none' && (v.ca_dsar_process === 'no' || v.ca_dsar_process === 'informal'), severity: 'medium', gap: 'No documented DSAR response process · 1-month statutory deadline cannot be reliably met.', remedy: 'Use the Data Access module · DSAR workflow template + internal checklist.' },
   { id: 'uk_gdpr_records', framework: 'UK GDPR Art 30', check: v => v.ca_size !== '1' && v.ca_size !== '2-9' && v.ca_records !== 'yes', severity: 'medium', gap: 'No Article 30 record of processing activities. Mandatory for organisations >250 employees and recommended for smaller orgs with regular processing.', remedy: 'Build ROPA template · GroundLevel data module.' },
-  { id: 'eu_ai_act_audit', framework: 'EU AI Act Art 12', check: v => v.ca_uses_ai === 'yes' && (v.ca_eu_users === 'yes' || v.ca_eu_users === 'maybe') && v.ca_audit_log !== 'yes', severity: 'high', gap: 'AI in production with EU users, but no Art 12 automatic logging chain. Required from Aug 2 2026.', remedy: 'Use fall-euaiact audit-shim · drop-in install · single script tag.' },
+  { id: 'eu_ai_act_audit', framework: 'EU AI Act Art 12', check: v => v.ca_uses_ai === 'yes' && (v.ca_eu_users === 'yes' || v.ca_eu_users === 'maybe') && v.ca_audit_log !== 'yes', severity: 'high', gap: 'AI in production with EU users and no automatic event log. If the system is high-risk, Article 12 logging applies from 2 December 2027 (Annex III) or 2 August 2028 (AI in Annex I products); Article 50 transparency already applies from 2 August 2026.', remedy: 'Use fall-euaiact audit-shim · drop-in install · single script tag.' },
   { id: 'eu_ai_act_planning', framework: 'EU AI Act planning', check: v => v.ca_uses_ai === 'planning' && (v.ca_eu_users === 'yes' || v.ca_eu_users === 'maybe'), severity: 'medium', gap: 'AI planned with EU exposure. Article 12 + Annex IV + Article 50 obligations attach BEFORE launch.', remedy: 'Use Article 12 audit shim + Annex IV template (fall-euaiact) ahead of launch.' },
   { id: 'employment_contracts', framework: 'Employment Rights Act 1996', check: v => v.ca_employment_contracts === 'no' && v.ca_size !== '1', severity: 'high', gap: 'No written employment particulars. Statutory right within 2 months of starting (ERA s.1).', remedy: 'Issue s.1 statements within 14 days. Use Employment module template.' },
   { id: 'employment_handbook', framework: 'ACAS Code', check: v => v.ca_size !== '1' && v.ca_size !== '2-9' && v.ca_handbook === 'no', severity: 'medium', gap: 'No employee handbook / grievance procedure. ACAS Code non-compliance can adjust Tribunal awards by ±25%.', remedy: 'Use the Employment module · grievance procedure template.' },
@@ -4908,9 +4908,10 @@ function renderStep(root, c, mod, step, stepIndex) {
       }
       const risk = scoreRisk(w);
       html += `<div class="card" style="margin-top:12px">
-        <h3>Risk score</h3>
-        <div class="meta"><span class="chip ${risk.kind}">${risk.label} · ${risk.pct}%</span></div>
+        <h3>Authority match</h3>
+        <div class="meta"><span class="chip ${risk.kind}">${risk.label} · ${risk.pct}% match</span></div>
         <p class="small" style="margin-top:8px">${esc(risk.recommendation)}</p>
+        <p class="tiny dim" style="margin-top:8px">${esc(risk.basis)}</p>
         <p class="tiny dim" style="margin-top:8px">⚠ This is information, not legal advice. The tool is honest about weakness — that itself is a feature.</p>
       </div>`;
       mount.innerHTML = html;
