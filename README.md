@@ -30,7 +30,7 @@ A single HTML file that walks you through the legal process to fight back agains
 - platforms that won't pay you (DataAnnotation, Upwork, Amazon MTurk, etc.)
 - payment processors holding your money (PayPal, Stripe, Wise freezes)
 - employers in dispute (unfair dismissal, unpaid wages, grievance)
-- landlords (deposit, disrepair, illegal eviction, Section 21 challenges)
+- landlords (deposit, disrepair, illegal eviction, and section 21 notices, which are no longer valid in England from 1 May 2026 under the Renters' Rights Act 2025)
 - retailers (faulty goods, subscription traps, unfair terms)
 - companies holding your data (GDPR · Subject Access · erasure)
 - anyone who owes you money (small claims · LBA → MCO → enforcement)
